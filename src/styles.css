@@ -216,6 +216,12 @@ html[data-theme="dark"] .brand-img.drawer-logo {
   }
 }
 
+@media (max-width: 430px) {
+  .topbar.has-back .brand-chip {
+    display: none;
+  }
+}
+
 .topbar-actions {
   margin-left: auto;
   display: flex;

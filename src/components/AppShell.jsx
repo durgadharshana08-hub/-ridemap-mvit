@@ -18,6 +18,7 @@ import {
   Settings as SettingsIcon,
   AlarmClock,
   WifiOff,
+  ArrowLeft,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import Chatbot from './Chatbot.jsx';
@@ -72,6 +73,15 @@ export default function AppShell() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const isHome = location.pathname === '/';
+  const isBusPage = location.pathname.startsWith('/bus/');
+  const showBack = !isHome && !isBusPage;
+
+  function goBack() {
+    if (location.key !== 'default') navigate(-1);
+    else navigate('/');
+  }
+
   function renderItem(item) {
     const Icon = item.icon;
     return (
@@ -92,7 +102,18 @@ export default function AppShell() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className={`topbar ${showBack ? 'has-back' : ''}`}>
+        {showBack && (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('common.back')}
+            title={t('common.back')}
+            onClick={goBack}
+          >
+            <ArrowLeft size={22} />
+          </button>
+        )}
         <button
           type="button"
           className="icon-btn"
