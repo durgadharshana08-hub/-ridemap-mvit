@@ -42,6 +42,18 @@ function queueWrite(key, task) {
   return next;
 }
 
+export async function listStateIds() {
+  try {
+    const files = await fs.readdir(STATE_DIR);
+    return files
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => f.slice(0, -5))
+      .filter(isValidClientId);
+  } catch {
+    return [];
+  }
+}
+
 export async function readState(clientId) {
   if (!isValidClientId(clientId)) return null;
   try {

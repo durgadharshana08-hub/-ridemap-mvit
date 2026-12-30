@@ -205,14 +205,19 @@ export default function Home() {
           <div className="card empty-card">
             <LocateFixed size={22} />
             <p className="muted small">
-              {location.status === 'denied' ? t('map.locationDenied') : location.status === 'unavailable' ? t('map.locationUnavailable') : t('home.nearbyNoLocation')}
+              {location.status === 'denied'
+                ? t('map.locationBlocked')
+                : location.status === 'unavailable'
+                  ? t('map.locationUnavailable')
+                  : location.status === 'requesting'
+                    ? t('map.locationRequesting')
+                    : t('home.nearbyNoLocation')}
             </p>
             <div className="btn-row">
-              {location.status !== 'denied' && (
-                <button type="button" className="btn primary sm" onClick={enableLocation}>
-                  <LocateFixed size={15} /> {t('common.enable')}
-                </button>
-              )}
+              <button type="button" className="btn primary sm" onClick={enableLocation}>
+                <LocateFixed size={15} />{' '}
+                {location.status === 'denied' || location.status === 'unavailable' ? t('common.retry') : t('common.enable')}
+              </button>
               <button type="button" className="btn secondary sm" onClick={() => navigate('/map?manual=1')}>
                 <MapPin size={15} /> {t('map.setManual')}
               </button>

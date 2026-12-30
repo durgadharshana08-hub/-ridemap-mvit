@@ -5,7 +5,6 @@ import { findBusByNumber } from '../lib/format.js';
 import { evaluateGeofence } from '../lib/geofence.js';
 import { dueReminderAt } from '../lib/reminders.js';
 import { showBrowserNotification } from '../lib/notify.js';
-import { sendSmsAlert } from '../lib/api.js';
 
 // Runs Geo-Fence and departure-reminder checks while the app is open.
 // Geo-Fence alerts use only fresh (verified by recency) live bus coordinates.
@@ -47,7 +46,6 @@ export default function Monitors() {
             place: fence.label || tt('geofence.defaultLabel'),
           });
           app.addNotification({ category: 'geofence', title, body, busNo: fence.busNo });
-          void sendSmsAlert(`${title} ${body}`);
           showBrowserNotification(title, body, `geofence-${fence.id}`);
           app.pushToast(title, 'success');
         }
@@ -77,7 +75,6 @@ export default function Monitors() {
           ? tt('ann.reminderBody', { bus: r.busNo, note: r.note, time: r.time })
           : tt('ann.reminderBodyNoNote', { bus: r.busNo, time: r.time });
         app.addNotification({ category: 'reminder', title, body, busNo: r.busNo });
-        void sendSmsAlert(`${title} ${body}`);
         showBrowserNotification(title, body, `reminder-${r.id}`);
         app.pushToast(title, 'success');
       }

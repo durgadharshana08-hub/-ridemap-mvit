@@ -7,6 +7,7 @@ import { WebSocketServer } from 'ws';
 import { startUpstream, getSnapshot, onSnapshot } from './upstream.js';
 import { readState, writeState, addFeedback, listFeedback, isValidClientId } from './store.js';
 import { sendSms } from './sms.js';
+import { startAlertMonitor } from './alerts.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -201,6 +202,7 @@ const heartbeat = setInterval(() => {
 heartbeat.unref?.();
 
 startUpstream();
+startAlertMonitor();
 
 server.listen(PORT, HOST, () => {
   console.log(`RideMap server listening on http://${HOST}:${PORT}`);

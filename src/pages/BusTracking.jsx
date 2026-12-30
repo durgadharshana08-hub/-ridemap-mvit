@@ -181,7 +181,8 @@ export default function BusTracking() {
             </span>
             {!location.coords && (
               <button type="button" className="link-btn small" onClick={enableLocation}>
-                <LocateFixed size={13} /> {t('common.enable')}
+                <LocateFixed size={13} />{' '}
+                {location.status === 'denied' || location.status === 'unavailable' ? t('common.retry') : t('common.enable')}
               </button>
             )}
           </div>
@@ -211,14 +212,12 @@ export default function BusTracking() {
           ) : (
             <>
               <p className={`small ${location.status === 'denied' ? 'amber-text' : 'muted'}`}>
-                {location.status === 'denied' ? t('map.locationDenied') : t('routes.locationAsk')}
+                {location.status === 'denied' ? t('map.locationBlocked') : t('routes.locationAsk')}
               </p>
               <div className="btn-row compact">
-                {location.status !== 'denied' && (
-                  <button type="button" className="btn primary sm" onClick={enableLocation}>
-                    <LocateFixed size={15} /> {t('track.enableLocation')}
-                  </button>
-                )}
+                <button type="button" className="btn primary sm" onClick={enableLocation}>
+                  <LocateFixed size={15} /> {t('track.enableLocation')}
+                </button>
                 <button type="button" className="btn secondary sm" onClick={() => navigate('/map?manual=1')}>
                   <MapPin size={15} /> {t('map.setManual')}
                 </button>

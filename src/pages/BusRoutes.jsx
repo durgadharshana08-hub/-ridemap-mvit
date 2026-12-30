@@ -186,14 +186,14 @@ export default function BusRoutes() {
             ))}
           </select>
           <div className="btn-row compact" style={{ marginTop: 8 }}>
-            {location.status !== 'denied' && !location.coords && (
+            {!location.coords && (
               <button type="button" className="btn secondary sm" onClick={enableLocation}>
                 <LocateFixed size={15} /> {t('map.useMyLocation')}
               </button>
             )}
           </div>
           {!location.coords && location.status === 'denied' && (
-            <p className="small amber-text">{t('routes.locationDenied')}</p>
+            <p className="small amber-text">{t('map.locationBlocked')}</p>
           )}
           {!location.coords && location.status !== 'denied' && (
             <p className="small muted">{t('routes.locationAsk')}</p>

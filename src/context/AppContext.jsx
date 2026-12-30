@@ -1,7 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { translate } from '../i18n/index.js';
 import { getClientId, apiGet, apiPut, apiPost } from '../lib/api.js';
-import { requestNotificationPermission, notificationSupport } from '../lib/notify.js';
+import {
+  requestNotificationPermission,
+  notificationSupport,
+  nativeNotificationState,
+  isNativeApp,
+} from '../lib/notify.js';
 
 const STATE_KEY = 'ridemap.state.v1';
 const AppContext = createContext(null);
@@ -110,6 +115,8 @@ export function AppProvider({ children }) {
   const [hydrated, setHydrated] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [geo, setGeo] = useState({ status: 'off', coords: null, updatedAt: 0, error: null });
+  const [geoNonce, setGeoNonce] = useState(0);
+  const [notifPerm, setNotifPerm] = useState(() => notificationSupport());
   const watchIdRef = useRef(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -241,7 +248,31 @@ export function AppProvider({ children }) {
         watchIdRef.current = null;
       }
     };
-  }, [state.prefs.locationEnabled, startWatch, stopWatch]);
+  }, [state.prefs.locationEnabled, geoNonce, startWatch, stopWatch]);
+
+  // ---------- notification permission state ----------
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      if (isNativeApp()) {
+        nativeNotificationState()
+          .then((s) => {
+            if (!cancelled && s) setNotifPerm(s);
+          })
+          .catch(() => {});
+      } else {
+        setNotifPerm(notificationSupport());
+      }
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
 
   // ---------- language ----------
   const t = useCallback((key, vars) => translate(state.profile.language, key, vars), [state.profile.language]);
@@ -255,8 +286,10 @@ export function AppProvider({ children }) {
     setState((prev) => ({ ...prev, prefs: { ...prev.prefs, ...patch } }));
   }, []);
 
+  // Always ask the device for the location again, even when location was already on or denied.
   const enableLocation = useCallback(() => {
     setState((prev) => ({ ...prev, prefs: { ...prev.prefs, locationEnabled: true } }));
+    setGeoNonce((n) => n + 1);
   }, []);
 
   const disableLocation = useCallback(() => {
@@ -272,6 +305,7 @@ export function AppProvider({ children }) {
 
   const useMyLocation = useCallback(() => {
     setState((prev) => ({ ...prev, manualLocation: null, prefs: { ...prev.prefs, locationEnabled: true } }));
+    setGeoNonce((n) => n + 1);
   }, []);
 
   const toggleFavourite = useCallback((busNo) => {
@@ -462,6 +496,7 @@ export function AppProvider({ children }) {
 
   const requestNotifications = useCallback(async () => {
     const result = await requestNotificationPermission();
+    setNotifPerm(result);
     return result;
   }, []);
 
@@ -520,7 +555,7 @@ export function AppProvider({ children }) {
       clearSavedData,
       requestNotifications,
       unreadCount,
-      notifPermission: notificationSupport(),
+      notifPermission: notifPerm,
       clientId: clientIdRef.current,
     }),
     [

@@ -95,6 +95,9 @@ const en = {
   'map.eta': 'ETA',
   'map.noPosition': 'No live position for this bus right now.',
   'map.locationDenied': 'Location permission was denied. You can set your location manually on the map.',
+  'map.locationBlocked':
+    'Location is blocked. In the browser, tap the lock icon near the address and allow Location. In the app, allow Location for RideMap in phone Settings. Then tap Retry.',
+  'map.locationRequesting': 'Getting your location… Allow the location request on your screen.',
   'map.locationOff': 'Location is off.',
   'map.locationUnavailable': 'Your location is not available right now.',
   'map.myBusUnavailable': 'Your allotted bus is not reporting live right now.',
