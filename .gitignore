@@ -1,0 +1,14 @@
+node_modules
+dist
+server/data
+*.log
+.DS_Store
+.env
+.env.*
+
+# Local Android build output and test APK
+RideMap*.apk
+android/app/build
+android/.gradle
+android/build
+android/app/src/main/assets/public
